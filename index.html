@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduMonitor Pro - Seguimiento por Competencia</title>
+    <style>
+        :root { 
+            --primary: #4a90e2; --success: #2ecc71; --warning: #f1c40f; 
+            --danger: #e74c3c; --dark: #2c3e50; --white: #ffffff;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; margin: 0; display: flex; color: var(--dark); }
+        
+        /* Sidebar */
+        .sidebar { width: 280px; background: var(--dark); color: white; height: 100vh; padding: 20px; position: fixed; box-sizing: border-box; }
+        .sidebar h2 { color: var(--success); border-bottom: 2px solid #34495e; padding-bottom: 10px; margin-top: 0; }
+        .stat-box { background: #34495e; padding: 12px; border-radius: 8px; margin-bottom: 15px; }
+        .stat-box small { display: block; color: #95a5a6; font-size: 0.75rem; }
+        .stat-box span { font-size: 1.2rem; font-weight: bold; color: var(--success); }
+
+        /* Main Content */
+        .main-content { margin-left: 280px; padding: 30px; width: 100%; }
+        .header { background: var(--white); padding: 20px; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-left: 10px solid var(--success); }
+        
+        /* Selector de Filtro Principal */
+        .filter-section { background: #ebf5fb; padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #d4e6f1; }
+
+        /* Semáforo Detallado */
+        .stats { display: flex; gap: 15px; margin-bottom: 25px; }
+        .card { background: var(--white); padding: 15px; border-radius: 12px; flex: 1; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border-top: 5px solid #ddd; }
+        .card h3 { margin: 5px 0; color: var(--dark); font-size: 1.8rem; }
+        .student-list-box { font-size: 0.85rem; color: #566573; text-align: left; margin-top: 10px; min-height: 50px; border-top: 1px solid #eee; padding-top: 8px; font-weight: 500; }
+        
+        .card.ad { border-color: var(--success); }
+        .card.a { border-color: var(--primary); }
+        .card.b { border-color: var(--warning); }
+        .card.c { border-color: var(--danger); }
+
+        /* Forms Layout */
+        .grid-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-section { background: var(--white); padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h2 { font-size: 1.1rem; margin-top: 0; color: var(--primary); border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        label { display: block; margin-top: 12px; font-weight: bold; font-size: 0.85rem; }
+        input, select, button { width: 100%; padding: 10px; margin: 5px 0; border-radius: 6px; border: 1px solid #ddd; box-sizing: border-box; }
+        
+        .btn-main { background: var(--primary); color: white; border: none; cursor: pointer; font-weight: bold; }
+        .btn-main:hover { opacity: 0.9; }
+        .btn-danger { background: #bdc3c7; color: white; border: none; cursor: pointer; font-size: 0.75rem; margin-top: 5px; }
+        .btn-danger:hover { background: var(--danger); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>EduMonitor 📊</h2>
+        <div class="stat-box">
+            <small>TOTAL NIÑOS</small>
+            <span id="sideTotalAlumnos">0</span>
+        </div>
+        <div class="stat-box">
+            <small>COMPETENCIAS</small>
+            <span id="sideTotalComps">0</span>
+        </div>
+        <p style="font-size: 0.7rem; color: #95a5a6; margin-top: 30px;">Proyecto: Gestión Digital Inicial<br>Los Olivos 2026</p>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1 style="margin:0; font-size: 1.4rem;">I.E. Los Olivos - Visualización de Logros</h1>
+        </div>
+
+        <div class="filter-section">
+            <label style="margin-top:0;">🔍 SELECCIONAR COMPETENCIA PARA VER PROGRESO:</label>
+            <select id="viewFilterComp" onchange="updateDashboard()" style="border: 2px solid var(--primary); font-weight: bold; color: var(--primary);">
+                </select>
+        </div>
+
+        <div class="stats">
+            <div class="card ad">
+                <p style="color:var(--success); font-weight:bold; margin:0; font-size: 0.8rem;">AD - LOGRO</p>
+                <h3 id="countAD">0</h3>
+                <div class="student-list-box" id="listAD">---</div>
+            </div>
+            <div class="card a">
+                <p style="color:var(--primary); font-weight:bold; margin:0; font-size: 0.8rem;">A - PREVISTO</p>
+                <h3 id="countA">0</h3>
+                <div class="student-list-box" id="listA">---</div>
+            </div>
+            <div class="card b">
+                <p style="color:var(--warning); font-weight:bold; margin:0; font-size: 0.8rem;">B - PROCESO</p>
+                <h3 id="countB">0</h3>
+                <div class="student-list-box" id="listB">---</div>
+            </div>
+            <div class="card c">
+                <p style="color:var(--danger); font-weight:bold; margin:0; font-size: 0.8rem;">C - INICIO</p>
+                <h3 id="countC">0</h3>
+                <div class="student-list-box" id="listC">---</div>
+            </div>
+        </div>
+
+        <div class="grid-container">
+            <div class="form-section">
+                <h2>👶 Gestión de Alumnos</h2>
+                <input type="text" id="addName" placeholder="Nombre completo del niño">
+                <button class="btn-main" onclick="alumnoManager('add')">Matricular Alumno</button>
+                <select id="delStudent"></select>
+                <button class="btn-danger" onclick="alumnoManager('del')">Quitar Alumno</button>
+            </div>
+
+            <div class="form-section">
+                <h2>📋 Gestión de Competencias</h2>
+                <input type="text" id="addComp" placeholder="Nombre de la competencia">
+                <button class="btn-main" onclick="compManager('add')">Añadir Área</button>
+                <select id="delComp"></select>
+                <button class="btn-danger" onclick="compManager('del')">Eliminar Área</button>
+            </div>
+
+            <div class="form-section" style="grid-column: span 2; border: 2px solid var(--success);">
+                <h2>⭐ REGISTRO DE EVALUACIÓN (NOTAS)</h2>
+                <div style="display: flex; gap: 15px;">
+                    <div style="flex:1.5;">
+                        <label>Alumno:</label>
+                        <select id="evalStudent"></select>
+                    </div>
+                    <div style="flex:1.5;">
+                        <label>En la Competencia:</label>
+                        <select id="evalComp"></select>
+                    </div>
+                    <div style="flex:1;">
+                        <label>Nivel de Logro:</label>
+                        <select id="evalLevel">
+                            <option value="AD">AD - Logro Destacado</option>
+                            <option value="A">A - Logro Previsto</option>
+                            <option value="B">B - En Proceso</option>
+                            <option value="C">C - En Inicio</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn-main" style="background:var(--success); margin-top:15px; font-size: 1.1rem;" onclick="saveProgress()">Guardar Nota del Alumno</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let alumnos = []; 
+        let competencias = ["Matemáticas", "Comunicación (Inglés)"];
+
+        function alumnoManager(action) {
+            const input = document.getElementById('addName');
+            const select = document.getElementById('delStudent');
+            if (action === 'add') {
+                if (!input.value) return;
+                // Cada alumno tiene un objeto 'notas' donde la llave es el nombre de la competencia
+                alumnos.push({ nombre: input.value, notas: {} });
+                input.value = "";
+            } else {
+                if (select.selectedIndex === -1) return;
+                alumnos.splice(select.selectedIndex, 1);
+            }
+            syncUI();
+        }
+
+        function compManager(action) {
+            const input = document.getElementById('addComp');
+            const select = document.getElementById('delComp');
+            if (action === 'add') {
+                if (!input.value) return;
+                competencias.push(input.value);
+                input.value = "";
+            } else {
+                if (select.selectedIndex === -1) return;
+                competencias.splice(select.selectedIndex, 1);
+            }
+            syncUI();
+        }
+
+        function syncUI() {
+            // Actualizar selects de Alumnos
+            const alumnoSelects = ['delStudent', 'evalStudent'];
+            alumnoSelects.forEach(id => {
+                const el = document.getElementById(id);
+                el.innerHTML = "";
+                alumnos.forEach(a => { let o = document.createElement('option'); o.text = a.nombre; el.add(o); });
+            });
+
+            // Actualizar selects de Competencias
+            const compSelects = ['delComp', 'evalComp', 'viewFilterComp'];
+            compSelects.forEach(id => {
+                const el = document.getElementById(id);
+                const currentVal = el.value; // Guardar selección actual para no perderla al refrescar
+                el.innerHTML = "";
+                competencias.forEach(c => { let o = document.createElement('option'); o.text = c; el.add(o); });
+                if(currentVal) el.value = currentVal;
+            });
+
+            document.getElementById('sideTotalAlumnos').innerText = alumnos.length;
+            document.getElementById('sideTotalComps').innerText = competencias.length;
+            updateDashboard();
+        }
+
+        function saveProgress() {
+            const studentIdx = document.getElementById('evalStudent').selectedIndex;
+            const compName = document.getElementById('evalComp').value;
+            const level = document.getElementById('evalLevel').value;
+
+            if (studentIdx === -1 || !compName) return alert("Asegúrate de tener alumnos y competencias creadas.");
+
+            // Guardamos la nota específica para ESA competencia
+            alumnos[studentIdx].notas[compName] = level;
+            
+            updateDashboard();
+            alert(`Nota guardada: ${alumnos[studentIdx].nombre} ahora tiene ${level} en ${compName}`);
+        }
+
+        function updateDashboard() {
+            const selectedComp = document.getElementById('viewFilterComp').value;
+            const summary = { AD: [], A: [], B: [], C: [] };
+
+            if (!selectedComp) {
+                resetStats();
+                return;
+            }
+
+            // Filtrar alumnos según la nota que tengan en la competencia seleccionada
+            alumnos.forEach(a => {
+                const notaEnComp = a.notas[selectedComp];
+                if (notaEnComp) {
+                    summary[notaEnComp].push(a.nombre);
+                }
+            });
+
+            ['AD', 'A', 'B', 'C'].forEach(lvl => {
+                document.getElementById('count' + lvl).innerText = summary[lvl].length;
+                const listEl = document.getElementById('list' + lvl);
+                listEl.innerText = summary[lvl].length > 0 ? summary[lvl].join(", ") : "Sin registros";
+            });
+        }
+
+        function resetStats() {
+            ['AD', 'A', 'B', 'C'].forEach(lvl => {
+                document.getElementById('count' + lvl).innerText = "0";
+                document.getElementById('list' + lvl).innerText = "---";
+            });
+        }
+        
+        // Datos de ejemplo para que veas como funciona al abrirlo
+        alumnos = [
+            { nombre: "Pepe Lucho", notas: {"Matemáticas": "AD", "Comunicación (Inglés)": "B"} },
+            { nombre: "María Paz", notas: {"Matemáticas": "B", "Comunicación (Inglés)": "AD"} }
+        ];
+
+        syncUI(); 
+    </script>
+</body>
+</html>
